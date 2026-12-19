@@ -1,0 +1,15 @@
+{
+  "ordem": 2,
+  "grupo": "terminal",
+  "titulo": "Mudar de painel",
+  "descricao": "Leva o foco para o painel que está naquela direção.",
+  "busca": "foco focar mudar navegar painel",
+  "combos": [
+    {
+      "teclas": [
+        "Alt",
+        "setas"
+      ]
+    }
+  ]
+}

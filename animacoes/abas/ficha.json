@@ -1,0 +1,24 @@
+{
+  "ordem": 4,
+  "grupo": "terminal",
+  "titulo": "Abrir e trocar abas",
+  "descricao": "Cria uma aba nova ou passa para a próxima.",
+  "busca": "aba abas tab nova proxima trocar",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Shift",
+        "T"
+      ],
+      "legenda": "nova"
+    },
+    {
+      "teclas": [
+        "Ctrl",
+        "Tab"
+      ],
+      "legenda": "próxima"
+    }
+  ]
+}

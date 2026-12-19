@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atalhos</title>
+    <link rel="stylesheet" href="menu.css" />
+    <script src="/node_modules/@hyperframes/player/dist/hyperframes-player.global.js"></script>
+    <script type="module" src="menu.js"></script>
+  </head>
+  <body>
+    <header>
+      <input id="filtro" type="text" placeholder="Digite para filtrar os atalhos" aria-label="Filtrar atalhos"
+        role="combobox" aria-expanded="true" aria-controls="grade" autocomplete="off" spellcheck="false" autofocus />
+      <div id="estilos" role="radiogroup" aria-label="Estilo do menu">
+        <button type="button" role="radio" data-estilo="pixel" tabindex="-1">Pixel</button>
+        <button type="button" role="radio" data-estilo="miniatura" tabindex="-1">Miniatura</button>
+        <button type="button" role="radio" data-estilo="palco" tabindex="-1">Palco</button>
+      </div>
+    </header>
+    <main id="grade" role="listbox" aria-label="Atalhos"></main>
+    <p id="vazio" hidden>Nenhum atalho com esse nome. Apague o texto para ver todos.</p>
+    <p id="detalhe" aria-live="polite"></p>
+    <footer>
+      <span>As setas escolhem o atalho</span>
+      <span>Tab troca o estilo</span>
+      <span>Esc fecha</span>
+      <span>Ctrl+Alt+K abre e fecha</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "ordem": 7,
+  "grupo": "claude",
+  "titulo": "Trocar o modo do Claude",
+  "descricao": "Alterna entre manual, aceitar edições, plano e automático.",
+  "busca": "permissao plan auto accept edits",
+  "combos": [
+    {
+      "teclas": [
+        "Shift",
+        "Tab"
+      ]
+    }
+  ]
+}

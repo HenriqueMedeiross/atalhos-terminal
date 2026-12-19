@@ -1,0 +1,15 @@
+{
+  "ordem": 5,
+  "grupo": "linha",
+  "titulo": "Buscar no histórico",
+  "descricao": "Acha um comando antigo enquanto você digita. Apertar de novo vai para o anterior.",
+  "busca": "historico procurar comando antigo",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "R"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ordem": 8,
+  "grupo": "claude",
+  "titulo": "Interromper e voltar",
+  "descricao": "Um toque interrompe a resposta. Dois abrem a lista para voltar a um ponto anterior.",
+  "busca": "parar cancelar rewind desfazer rebobinar",
+  "combos": [
+    {
+      "teclas": [
+        "Esc"
+      ],
+      "legenda": "interromper"
+    },
+    {
+      "teclas": [
+        "Esc",
+        "Esc"
+      ],
+      "legenda": "voltar",
+      "sequencia": true
+    }
+  ]
+}

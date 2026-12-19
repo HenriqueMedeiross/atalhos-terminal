@@ -1,0 +1,6 @@
+html, body { margin: 0; background: #15434a; overflow: hidden; }
+#root { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #15434a; }
+#palco, #palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Em miniatura o fundo é do menu, que destaca o cartão escolhido. */
+html.pixel #palco canvas { image-rendering: pixelated; }
+html.mini, html.mini body, html.mini #root { background: transparent; }

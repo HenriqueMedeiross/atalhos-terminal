@@ -1,0 +1,16 @@
+{
+  "ordem": 3,
+  "grupo": "terminal",
+  "titulo": "Fechar o painel",
+  "descricao": "Fecha o painel em foco e o vizinho ocupa o espaço.",
+  "busca": "fechar close painel",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Shift",
+        "W"
+      ]
+    }
+  ]
+}

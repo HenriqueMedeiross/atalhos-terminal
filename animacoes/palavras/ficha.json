@@ -1,0 +1,23 @@
+{
+  "ordem": 6,
+  "grupo": "linha",
+  "titulo": "Andar e apagar palavras",
+  "descricao": "Pula de palavra em palavra ou apaga a que está antes do cursor.",
+  "busca": "palavra cursor pular apagar editar seta",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "lados"
+      ],
+      "legenda": "andar"
+    },
+    {
+      "teclas": [
+        "Ctrl",
+        "W"
+      ],
+      "legenda": "apagar"
+    }
+  ]
+}

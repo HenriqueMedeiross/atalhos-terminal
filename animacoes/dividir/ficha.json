@@ -1,0 +1,16 @@
+{
+  "ordem": 1,
+  "grupo": "terminal",
+  "titulo": "Dividir o painel",
+  "descricao": "Abre um painel novo para o lado da seta.",
+  "busca": "split dividir painel lado novo",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Alt",
+        "setas"
+      ]
+    }
+  ]
+}
