@@ -2,7 +2,7 @@
 // Cada animação descreve o movimento numa timeline GSAP e o palco desenha o instante pedido.
 // O mesmo movimento sai em três estilos, escolhidos na URL:
 //   ?estilo=palco       cena grande, em perspectiva, sobre a mesa
-//   ?estilo=pixel       pixel art de 80x45, paleta fixa, 20 quadros por segundo
+//   ?estilo=pixel       pixel art de 160x90, paleta fixa, 20 quadros por segundo
 //   ?estilo=miniatura   brinquedo isométrico sobre uma base na cor do grupo (&grupo=terminal|linha|claude)
 import * as THREE from "three";
 import gsap from "gsap";
@@ -32,11 +32,11 @@ if (PIXEL) {
   Object.assign(COR, { painel: "#191230", lateral: lado, osso: "#f6eeda", agua: "#5fd3c4", tinta: "#191230", lilas: "#b48cf2" });
 }
 const PALETA = ["#191230", "#33285a", "#5a4a8a", "#8f86a8", "#f6eeda", "#5fd3c4", "#3f9d94", "#235b66", "#ffc53d", "#c9822b", "#b48cf2", "#c9605f", "#7c3550", "#b39a72"];
-const PX = 11.2 / 80; // tamanho de um pixel, em unidades da cena
+const PX = 11.2 / 160; // tamanho de um pixel, em unidades da cena
 
 // Em miniatura tudo engrossa: menos linhas, barras largas e placas altas, para ler a 200 px.
 const M = PIXEL
-  ? { espessura: 0.5, raio: 0.22, folga: 0.5, linha: 0.64, barra: (2 * PX) / Math.cos(0.5), k: 1.8, anel: 0.24, tela: [80, 45, 1], sombra: 512 }
+  ? { espessura: 0.5, raio: 0.22, folga: 0.5, linha: 0.56, barra: (3 * PX) / Math.cos(0.5), k: 1.6, anel: 0.21, tela: [160, 90, 1], sombra: 512 }
   : MINI
   ? { espessura: 0.55, raio: 0.38, folga: 0.55, linha: 0.72, barra: 0.27, k: 1.9, anel: 0.17, tela: [640, 360, 1.25], sombra: 1024 }
   : { espessura: 0.22, raio: 0.2, folga: 0.36, linha: 0.4, barra: 0.13, k: 1, anel: 0.075, tela: [1280, 720, 1.5], sombra: 2048 };
@@ -112,7 +112,7 @@ const LETRAS = {
   A: [2, 5, 7, 5, 5], C: [3, 4, 4, 4, 3], E: [7, 4, 6, 4, 7], I: [7, 2, 2, 2, 7], L: [4, 4, 4, 4, 7], M: [5, 7, 7, 5, 5],
   N: [6, 5, 5, 5, 5], ">": [4, 2, 1, 2, 4], O: [7, 5, 5, 5, 7], P: [7, 5, 7, 4, 4], R: [6, 5, 6, 5, 5], T: [7, 2, 2, 2, 2], U: [5, 5, 5, 5, 7],
 };
-function letreiroPixel(texto, cor, tam = 2) {
+function letreiroPixel(texto, cor, tam = 4) {
   const c = document.createElement("canvas");
   c.width = texto.length * 4;
   c.height = 5;
@@ -133,7 +133,7 @@ function letreiroPixel(texto, cor, tam = 2) {
   return m;
 }
 
-// Desenha a cena em 80x45 e troca cada pixel pela cor mais próxima da paleta.
+// Desenha a cena em 160x90 e troca cada pixel pela cor mais próxima da paleta.
 function criarPixelador(renderer, cena, camera, w, h) {
   const alvo = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const cores = PALETA.map((p) => { const n = parseInt(p.slice(1), 16); return new THREE.Vector3(n >> 16, (n >> 8) & 255, n & 255).divideScalar(255); });
@@ -179,7 +179,7 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
   cena.add(mundo);
   let camera;
   if (MINI) {
-    const meia = PIXEL ? 40 * PX : 6.7;
+    const meia = PIXEL ? 80 * PX : 6.7;
     const prop = altura / largura;
     camera = new THREE.OrthographicCamera(-meia, meia, meia * prop, -meia * prop, 0.1, 60);
     camera.position.set(0, 0.35, 20);
@@ -250,7 +250,7 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
       g.add(m);
       return { m, recuo, comp };
     });
-    const seta = PIXEL ? letreiroPixel(">", COR.sol, 1) : new THREE.Mesh(
+    const seta = PIXEL ? letreiroPixel(">", COR.sol, 2) : new THREE.Mesh(
       new THREE.ShapeGeometry(new THREE.Shape([[0, 0.12], [0.07, 0.12], [0.18, 0], [0.07, -0.12], [0, -0.12], [0.11, 0]].map(([x, y]) => new THREE.Vector2(x, y)))),
       new THREE.MeshBasicMaterial({ color: COR.sol }),
     );
@@ -294,7 +294,7 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
         const recuo = 0.34 * M.k;
         seta.visible = mostra;
         if (!PIXEL) seta.scale.setScalar(M.k);
-        seta.position.set(PIXEL ? esq + 2 * PX : esq, yP, z);
+        seta.position.set(PIXEL ? esq + 4 * PX : esq, yP, z);
         const d = Math.min(p.digita, util - 0.6 * M.k);
         digitado.visible = mostra && d > 0.03;
         digitado.scale.set(Math.max(d, 0.01), M.barra, 1);
@@ -413,10 +413,22 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
     pintar();
   }
 
+  // O menu informa quantos pixels a cena ocupa na tela. Desenhar no dobro disso e reduzir
+  // pela metade deixa as linhas finas limpas; reduzir muito de uma vez as deixa serrilhadas.
+  function ajustar(largura) {
+    if (PIXEL) return;
+    renderer.setPixelRatio(1);
+    renderer.setSize(largura, Math.round((largura * 9) / 16), false);
+    const t = Math.max(ultimo, 0);
+    ultimo = -1;
+    desenhar(t);
+  }
+
   // Chamado depois que a animação montou a timeline.
   function pronto({ teclas, poster }) {
     window.__teclas = teclas;
     window.__poster = poster;
+    window.__ajustar = ajustar;
     window.__duracao = duracao;
     window.addEventListener("hf-seek", (e) => desenhar(e.detail.time));
     desenhar(0);

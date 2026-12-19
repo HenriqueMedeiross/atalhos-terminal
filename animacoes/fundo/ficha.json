@@ -1,0 +1,15 @@
+{
+  "ordem": 11,
+  "grupo": "claude",
+  "titulo": "Mandar para o fundo",
+  "descricao": "A tarefa continua rodando em segundo plano e o prompt fica livre.",
+  "busca": "background segundo plano tarefa agente",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "B"
+      ]
+    }
+  ]
+}

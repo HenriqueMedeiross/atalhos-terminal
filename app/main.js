@@ -1,11 +1,13 @@
 // Processo principal: janela única, atalho global e ícone na bandeja.
 const { app, BrowserWindow, globalShortcut, ipcMain, screen, Tray, Menu, nativeImage } = require("electron");
 const path = require("node:path");
-const { iniciarServidor } = require("./servidor");
+const { fichas, iniciarServidor } = require("./servidor");
 
 const TECLA = "Control+Alt+K";
+const TAMANHOS = { palco: [1280, 880], miniatura: [1330, 640], pixel: [1130, 600] };
 
-const TAMANHOS = { palco: [1180, 760], miniatura: [940, 640], pixel: [780, 600] };
+// Cada cartão mantém uma cena viva por estilo, e o Chromium descarta as mais antigas a partir de 16.
+app.commandLine.appendSwitch("max-active-webgl-contexts", String(fichas().length * 3 + 8));
 
 let janela;
 let bandeja;
@@ -13,7 +15,7 @@ let saindo = false;
 
 function criarJanela() {
   janela = new BrowserWindow({
-    width: 940, height: 640, minWidth: 720, minHeight: 520,
+    width: 1130, height: 600, minWidth: 720, minHeight: 520,
     show: false, frame: false, backgroundColor: "#15434a", title: "Atalhos",
     icon: icone(64),
     webPreferences: { preload: path.join(__dirname, "preload.js") },
@@ -78,8 +80,9 @@ if (!app.requestSingleInstanceLock()) {
     // A página avisa o estilo assim que abre; só então a janela aparece, já no tamanho certo.
     let primeira = true;
     ipcMain.on("estilo", (_e, nome) => {
-      const [w, h] = TAMANHOS[nome] ?? TAMANHOS.miniatura;
       const b = janela.getBounds();
+      const { workAreaSize: tela } = screen.getDisplayMatching(b);
+      const [w, h] = (TAMANHOS[nome] ?? TAMANHOS.miniatura).map((v, i) => Math.min(v, i ? tela.height : tela.width));
       janela.setBounds({ x: Math.round(b.x + (b.width - w) / 2), y: Math.round(b.y + (b.height - h) / 2), width: w, height: h });
       if (primeira && !process.argv.includes("--escondido")) mostrar();
       primeira = false;

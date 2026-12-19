@@ -1,0 +1,15 @@
+{
+  "ordem": 9,
+  "grupo": "claude",
+  "titulo": "Quebrar a linha",
+  "descricao": "Pula para a linha de baixo sem enviar a mensagem.",
+  "busca": "nova linha enter newline",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "J"
+      ]
+    }
+  ]
+}

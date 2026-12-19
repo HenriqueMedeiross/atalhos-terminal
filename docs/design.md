@@ -31,7 +31,7 @@
 
 ## Segunda versão: dois estilos e 8 atalhos
 
-- **Miniatura**: janela de 940x640, brinquedos isométricos sobre uma base na cor do grupo, todos tocando ao mesmo tempo.
+- **Miniatura**: janela de 1330x640, brinquedos isométricos sobre uma base na cor do grupo, todos tocando ao mesmo tempo.
 - **Palco**: o estilo original, com o cartão escolhido crescendo e só ele tocando.
 - Tab ou os botões do topo trocam o estilo; a escolha fica salva.
 - A animação é uma só. `palco.js` lê `?estilo=` e `&grupo=` na URL e muda câmera, espessuras e base. Atalho novo precisa funcionar e ser conferido em todos os estilos.
@@ -41,11 +41,23 @@
 
 ## Terceira versão: pixel
 
-- Estilo padrão: janela de 780x600, cena de 80x45 pixels ampliada 2x, paleta fixa e 20 quadros por segundo. Conferir todo atalho novo também aqui.
+- Estilo padrão: janela de 1130x600, cena de 160x90 pixels, paleta fixa e 20 quadros por segundo. Conferir todo atalho novo também aqui.
 - Ordem no cartão: animação, nome, atalho escrito, tecladinho (`app/menu/teclado.js`).
 - No tecladinho, laranja marca as teclas do atalho e amarelo claro a que está sendo apertada. Com duas combinações, ele mostra a da vez.
 - `"sequencia": true` em um combo indica teclas apertadas uma após a outra, como Esc Esc.
 
+## Doze atalhos
+
+- Novos: `quebrar` (Ctrl+J), `editor` (Ctrl+G), `fundo` (Ctrl+B) e `transcricao` (Ctrl+O).
+- Pixel e Miniatura têm seis colunas: Terminal e Linha de comando na primeira fileira, Claude Code na segunda. Acima disso, a grade rola conforme a seleção.
+
+## Troca de estilo sem espera
+
+- Os três estilos de cada cartão ficam montados; só o que está à vista se move. O estilo atual carrega primeiro e os outros vêm em seguida, um cartão por vez.
+- Com a janela escondida há um minuto, só o último estilo usado fica na memória. Ao reabrir, os outros são montados de novo.
+- Os cartões nunca mudam de lugar na página: mover um iframe o recarrega. O Palco desfaz os grupos só por CSS.
+- Pixel desenha em 160x90. Miniatura e Palco desenham no dobro do tamanho em que aparecem, para as linhas finas saírem limpas.
+
 ## Fora desta versão
 
-Ctrl+J, Ctrl+G, Ctrl+B, Ctrl+O, o agente que cria animações, iniciar com o Windows.
+Iniciar com o Windows e ler os atalhos configurados por cada pessoa.

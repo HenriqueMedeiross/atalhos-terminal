@@ -45,7 +45,13 @@ class Cartao {
       return el("div", { className: "combo" }, ...(c.legenda ? [el("small", { textContent: c.legenda })] : []), teclas);
     });
     this.palco = el("div", { className: "palco" });
+    this.vistas = {};
     this.teclado = criarTeclado();
+    // Espera o cartão parar de crescer antes de refazer a cena no novo tamanho.
+    new ResizeObserver(() => {
+      clearTimeout(this.espera);
+      this.espera = setTimeout(() => this.nitidez(), 120);
+    }).observe(this.palco);
     this.no = el("section", { className: "cartao", id: `cartao-${ficha.id}` },
       this.palco,
       el("div", { className: "pe" },
@@ -56,37 +62,78 @@ class Cartao {
     this.no.addEventListener("click", () => selecionar(this));
   }
 
-  // Cada estilo carrega a mesma animação com outro desenho, então troca o player inteiro.
-  montar() {
-    this.pronto = false;
-    this.acender(-1);
+  // Cada estilo é a mesma animação com outro desenho. Uma vez montado, o player fica vivo e
+  // pausado atrás do que está à vista, para a troca de estilo ser imediata.
+  montar(nome) {
+    if (this.vistas[nome]) return this.vistas[nome].carga;
     const player = document.createElement("hyperframes-player");
+    const vista = this.vistas[nome] = { nome, player, pronto: false, cues: [], poster: 0, largura: 0 };
     for (const a of ["loop", "muted", "disable-click-to-play", "low-power-idle"]) player.setAttribute(a, "");
     player.setAttribute("assets-loading-ui", "none");
     player.setAttribute("width", "1280");
     player.setAttribute("height", "720");
-    player.addEventListener("ready", () => { if (player === this.player) this.ligar(); });
-    player.addEventListener("error", (e) => console.error(`animação ${this.ficha.id}:`, e.detail?.message));
-    player.setAttribute("src", `/animacoes/${this.ficha.id}/index.html?estilo=${estilo}&grupo=${this.ficha.grupo}`);
-    this.player = player;
-    this.palco.replaceChildren(player);
+    player.dataset.vista = nome;
+    vista.carga = new Promise((fim) => {
+      vista.fim = fim;
+      player.addEventListener("ready", () => { this.ligar(vista); fim(); }, { once: true });
+      player.addEventListener("error", (e) => { console.error(`animação ${this.ficha.id}:`, e.detail?.message); fim(); });
+    });
+    player.setAttribute("src", `/animacoes/${this.ficha.id}/index.html?estilo=${nome}&grupo=${this.ficha.grupo}`);
+    this.palco.append(player);
+    return vista.carga;
   }
 
-  ligar() {
-    const quadro = this.player.iframeElement.contentWindow;
-    this.cues = quadro.__teclas ?? [];
-    this.poster = quadro.__poster ?? 0;
+  ligar(vista) {
+    const quadro = vista.player.iframeElement.contentWindow;
+    vista.cues = quadro.__teclas ?? [];
+    vista.poster = quadro.__poster ?? 0;
     // As teclas seguem o mesmo instante que a animação desenha.
-    quadro.addEventListener("hf-seek", (e) => this.acender(e.detail.time));
-    this.pronto = true;
+    quadro.addEventListener("hf-seek", (e) => { if (vista === this.vista) this.acender(e.detail.time); });
+    vista.pronto = true;
+    if (vista === this.vista) {
+      this.nitidez();
+      this.atualizar();
+    } else {
+      quadro.__ajustar?.(400); // fora da vista, uma tela pequena poupa memória
+      vista.player.seek(vista.poster);
+    }
+  }
+
+  // Solta os estilos que não estão à vista, para o app escondido não segurar memória.
+  soltar() {
+    for (const vista of Object.values(this.vistas)) {
+      if (vista === this.vista) continue;
+      vista.player.remove();
+      vista.fim();
+      delete this.vistas[vista.nome];
+    }
+  }
+
+  mostrar(nome) {
+    if (this.vista?.pronto && this.vista.nome !== nome) this.vista.player.pause();
+    this.montar(nome);
+    this.vista = this.vistas[nome];
+    this.cueAtual = this.vez = undefined;
+    this.acender(-1);
+    this.nitidez();
     this.atualizar();
   }
 
+  nitidez() {
+    const { clientWidth: w, clientHeight: h } = this.palco;
+    if (!this.vista?.pronto || !w || !h) return;
+    const largura = Math.min(Math.round(Math.min(w, (h * 16) / 9) * devicePixelRatio) * 2, 2560);
+    if (largura === this.vista.largura) return;
+    this.vista.largura = largura;
+    this.vista.player.iframeElement.contentWindow.__ajustar?.(largura);
+  }
+
   acender(t) {
+    const cues = this.vista?.cues;
     const acende = (this.ativo || estilo === "pixel") && t >= 0;
-    const cue = acende ? this.cues?.find((c) => t >= c.de && t < c.ate) : undefined;
+    const cue = acende ? cues?.find((c) => t >= c.de && t < c.ate) : undefined;
     // Entre um toque e outro, o teclado já mostra a combinação que vem a seguir.
-    const vez = (cue ?? this.cues?.find((c) => c.de > t) ?? this.cues?.[0])?.combo ?? 0;
+    const vez = (cue ?? cues?.find((c) => c.de > t) ?? cues?.[0])?.combo ?? 0;
     if (cue === this.cueAtual && vez === this.vez) return;
     this.cueAtual = cue;
     this.vez = vez;
@@ -104,22 +151,33 @@ class Cartao {
   // Em pixel e miniatura todas ficam vivas; no palco só a escolhida se move.
   atualizar() {
     this.no.setAttribute("aria-selected", String(!!this.ativo));
-    if (!this.pronto) return;
+    if (!this.vista?.pronto) return;
+    const { player, poster } = this.vista;
     const visivel = !document.hidden && !this.no.hidden;
     if (visivel && (this.ativo || estilo !== "palco")) {
-      if (this.ativo) this.player.seek(0);
-      this.player.play();
+      if (this.ativo) player.seek(0);
+      player.play();
     } else {
-      this.player.pause();
-      this.player.seek(this.poster);
+      player.pause();
+      player.seek(poster);
     }
     if (!this.ativo) this.acender(-1);
   }
 }
 
-const cartoes = (await (await fetch("/fichas.json")).json()).map((f) => new Cartao(f));
+const fichas = await (await fetch("/fichas.json")).json();
+// Os cartões nunca saem do lugar na página: mover um iframe o faria recarregar.
+const grupos = [...new Set(fichas.map((f) => f.grupo))].map((id) => {
+  const dele = fichas.filter((f) => f.grupo === id).map((f) => new Cartao(f));
+  const no = el("div", { className: "grupo" }, el("h2", { textContent: GRUPOS[id] ?? id }), el("div", {}, ...dele.map((c) => c.no)));
+  no.dataset.grupo = id;
+  no.setAttribute("role", "group");
+  no.setAttribute("aria-label", GRUPOS[id] ?? id);
+  return { no, cartoes: dele };
+});
+grade.replaceChildren(...grupos.map((g) => g.no));
+const cartoes = grupos.flatMap((g) => g.cartoes);
 let atual = cartoes[0];
-let grupos = [];
 const visiveis = () => cartoes.filter((c) => !c.no.hidden);
 
 function aplicarEstilo(nome) {
@@ -127,24 +185,23 @@ function aplicarEstilo(nome) {
   document.body.dataset.estilo = nome;
   for (const b of botoes) b.setAttribute("aria-checked", String(b.dataset.estilo === nome));
   grade.removeAttribute("style");
-  grupos = [];
-  if (nome !== "palco") {
-    for (const id of new Set(cartoes.map((c) => c.ficha.grupo))) {
-      const dele = cartoes.filter((c) => c.ficha.grupo === id);
-      const no = el("div", { className: "grupo" }, el("h2", { textContent: GRUPOS[id] ?? id }), el("div", {}, ...dele.map((c) => c.no)));
-      no.dataset.grupo = id;
-      no.setAttribute("role", "group");
-      no.setAttribute("aria-label", GRUPOS[id] ?? id);
-      grupos.push({ no, cartoes: dele });
-    }
-    grade.replaceChildren(...grupos.map((g) => g.no));
-  } else {
-    grade.replaceChildren(...cartoes.map((c) => c.no));
-  }
-  for (const c of cartoes) c.montar();
-  window.janela?.estilo(nome);
   arrumar();
+  for (const c of cartoes) c.mostrar(nome);
+  window.janela?.estilo(nome);
 }
+
+// Com o estilo atual na tela, monta os outros um cartão por vez, sem travar o que já se move.
+let adiantando = false;
+async function adiantar() {
+  if (adiantando) return;
+  adiantando = true;
+  await Promise.all(cartoes.map((c) => c.vista.carga));
+  for (const nome of ESTILOS) for (const c of cartoes) if (!document.hidden) await c.montar(nome);
+  adiantando = false;
+}
+
+const DESCANSO = 60_000;
+let descanso;
 
 // No palco, a faixa do cartão escolhido fica maior e as outras encolhem, mas continuam à vista.
 function arrumar() {
@@ -229,7 +286,11 @@ for (const b of botoes) b.addEventListener("click", () => { if (b.dataset.estilo
 window.addEventListener("mousedown", (e) => { if (e.target !== filtro) e.preventDefault(); });
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
+  clearTimeout(descanso);
+  if (document.hidden) {
+    descanso = setTimeout(() => cartoes.forEach((c) => c.soltar()), DESCANSO);
+  } else {
+    adiantar();
     filtro.value = "";
     filtro.dispatchEvent(new Event("input"));
     filtro.focus();
@@ -240,3 +301,4 @@ document.addEventListener("visibilitychange", () => {
 atual.ativo = true;
 aplicarEstilo(estilo);
 selecionar(atual);
+adiantar();

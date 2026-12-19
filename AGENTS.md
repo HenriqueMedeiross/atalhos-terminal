@@ -28,10 +28,10 @@ Confirme na documentação oficial o que as teclas fazem de verdade, inclusive e
 Resuma em uma frase o que se move: "o painel se parte e o novo entra pelo lado da seta". Cada atalho merece a sua; não reaproveite o movimento de outro trocando só as teclas. Boas metáforas:
 
 - mostram o estado antes, o toque e o resultado, nessa ordem;
-- têm um único objeto protagonista, grande o bastante para ler em 80x45 pixels;
+- têm um único objeto protagonista, grande o bastante para ler em 160x90 pixels;
 - dispensam palavras. Use `letreiro` só quando a forma não basta, como nos nomes dos modos.
 
-Leia uma animação pronta antes de escrever: `dividir` (painéis e direções), `palavras` (peças soltas e partículas), `historico` (peças que giram), `voltar` (geometria própria do three.js), `modos` (letreiro).
+Leia uma animação pronta antes de escrever: `dividir` (painéis e direções), `palavras` (peças soltas e partículas), `historico` (peças que giram), `voltar` (geometria própria do three.js), `modos` (letreiro), `editor` (texto que se escreve sobre uma placa).
 
 ### 3. Crie a pasta
 
@@ -39,12 +39,12 @@ Leia uma animação pronta antes de escrever: `dividir` (painéis e direções),
 
 ```json
 {
-  "ordem": 9,
+  "ordem": 13,
   "grupo": "claude",
-  "titulo": "Quebrar a linha",
-  "descricao": "Pula para a linha de baixo sem enviar.",
-  "busca": "nova linha enter",
-  "combos": [{ "teclas": ["Ctrl", "J"] }]
+  "titulo": "Guardar o rascunho",
+  "descricao": "Tira o texto do prompt e guarda para depois.",
+  "busca": "stash salvar texto",
+  "combos": [{ "teclas": ["Ctrl", "S"] }]
 }
 ```
 
@@ -55,13 +55,13 @@ Leia uma animação pronta antes de escrever: `dividir` (painéis e direções),
 
 `index.html`: copie o de `animacoes/dividir/` e troque o `<title>`, o `data-composition-id` (o nome da pasta) e a `data-duration`.
 
-`animacao.js`: exemplo completo e mínimo.
+`animacao.js`: exemplo completo e mínimo, só para mostrar a estrutura. O movimento de verdade deve seguir a sua metáfora.
 
 ```js
 import { criarPalco } from "../_comum/palco.js";
 
 // id e duracao iguais aos do index.html
-const palco = criarPalco({ id: "quebrar", duracao: 4 });
+const palco = criarPalco({ id: "exemplo", duracao: 4 });
 const { tl } = palco;
 const painel = Object.assign(palco.painel({ texto: "resposta" }), { cheio: 0.3 });
 const teclas = [];

@@ -74,7 +74,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .cartao[hidden] { display: none; }
 
 .palco { position: relative; min-height: 0; overflow: hidden; }
-.palco hyperframes-player { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: transparent; }
+.palco hyperframes-player { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: transparent; visibility: hidden; }
+[data-estilo="pixel"] [data-vista="pixel"],
+[data-estilo="miniatura"] [data-vista="miniatura"],
+[data-estilo="palco"] [data-vista="palco"] { visibility: visible; }
 
 .pe { display: flex; align-items: flex-end; gap: calc(var(--u) * 1.1); padding: 0 0 8px; min-width: 0; }
 .texto { min-width: 0; padding-bottom: calc(var(--u) * 0.1); }
@@ -144,6 +147,10 @@ kbd.desce {
 [data-estilo="palco"] .cartao { --u: 14px; }
 [data-estilo="palco"] .cartao[aria-selected="true"] { --u: 20px; }
 
+/* No palco os grupos somem e os cartões caem direto na grade. */
+[data-estilo="palco"] :is(.grupo, .grupo > div) { display: contents; }
+[data-estilo="palco"] .grupo h2 { display: none; }
+
 /* Miniatura: tudo à vista, agrupado, na cor da base de cada grupo. */
 :is([data-estilo="miniatura"], [data-estilo="pixel"]) #grade {
   display: flex;
@@ -156,14 +163,14 @@ kbd.desce {
 }
 .grupo h2 { margin: 0 0 2px 10px; font-size: 14px; font-weight: 600; color: var(--base); }
 .grupo > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.grupo[hidden] { display: none; }
+.grupo[hidden] { display: none !important; }
 .grupo[data-grupo="terminal"] { --base: #8fcabf; }
 .grupo[data-grupo="linha"] { --base: #e3d9c3; }
 .grupo[data-grupo="claude"] { --base: #f0a793; }
 :is([data-estilo="miniatura"], [data-estilo="pixel"]) .cartao {
   --u: 12.5px;
-  width: 212px;
-  grid-template-rows: 122px auto;
+  width: 204px;
+  grid-template-rows: 116px auto;
   padding: 2px 6px 10px;
   border-radius: 16px;
   opacity: 1;

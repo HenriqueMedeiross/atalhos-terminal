@@ -37,6 +37,10 @@ Once installed, `abrir.cmd` also opens the app without tying up a terminal. To q
 | `Ctrl+←/→`, `Ctrl+W` | Moves and deletes by word |
 | `Shift+Tab` | Switches the Claude Code mode |
 | `Esc`, `Esc Esc` | Interrupts, goes back to an earlier point |
+| `Ctrl+J` | Adds a line break without sending |
+| `Ctrl+G` | Opens the text in your editor |
+| `Ctrl+B` | Sends the task to the background |
+| `Ctrl+O` | Shows the detailed transcript |
 
 ### Enable Ctrl+Alt+arrows
 
@@ -64,7 +68,7 @@ This replaces the default `Ctrl+Alt+←`, which returns to the previous pane.
 With a coding agent, just ask. In Claude Code, open the project folder and type:
 
 ```
-/novo-atalho Ctrl+J adds a line break without sending
+/novo-atalho Ctrl+S stashes the prompt draft
 ```
 
 Other agents will find the same instructions in [AGENTS.md](AGENTS.md), in Portuguese. They cover choosing a metaphor, using the stage pieces and checking the result.
@@ -75,12 +79,12 @@ To do it by hand, each shortcut is a folder in `animacoes/`. Copy an existing on
 
 ```json
 {
-  "ordem": 9,
+  "ordem": 13,
   "grupo": "claude",
-  "titulo": "Quebrar a linha",
-  "descricao": "Pula para a linha de baixo sem enviar.",
-  "busca": "nova linha enter",
-  "combos": [{ "teclas": ["Ctrl", "J"] }]
+  "titulo": "Guardar o rascunho",
+  "descricao": "Tira o texto do prompt e guarda para depois.",
+  "busca": "stash salvar texto",
+  "combos": [{ "teclas": ["Ctrl", "S"] }]
 }
 ```
 

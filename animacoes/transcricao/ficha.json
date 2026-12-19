@@ -1,0 +1,15 @@
+{
+  "ordem": 12,
+  "grupo": "claude",
+  "titulo": "Ver os detalhes",
+  "descricao": "Abre a transcrição completa do que o Claude fez. Apertar de novo volta ao resumo.",
+  "busca": "transcricao detalhes verbose expandir log",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "O"
+      ]
+    }
+  ]
+}

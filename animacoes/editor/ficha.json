@@ -1,0 +1,15 @@
+{
+  "ordem": 10,
+  "grupo": "claude",
+  "titulo": "Abrir no editor",
+  "descricao": "Abre o que você está escrevendo no seu editor de texto. Ao salvar e fechar, o texto volta para o prompt.",
+  "busca": "editor externo vscode texto longo",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "G"
+      ]
+    }
+  ]
+}

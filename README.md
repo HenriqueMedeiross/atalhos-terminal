@@ -37,6 +37,10 @@ Depois de instalar, `abrir.cmd` também abre o app, sem prender um terminal. Par
 | `Ctrl+←/→`, `Ctrl+W` | Anda e apaga por palavra |
 | `Shift+Tab` | Troca o modo do Claude Code |
 | `Esc`, `Esc Esc` | Interrompe, volta a um ponto anterior |
+| `Ctrl+J` | Quebra a linha sem enviar |
+| `Ctrl+G` | Abre o texto no seu editor |
+| `Ctrl+B` | Manda a tarefa para segundo plano |
+| `Ctrl+O` | Mostra a transcrição detalhada |
 
 ### Ativar o Ctrl+Alt+setas
 
@@ -64,7 +68,7 @@ Isso substitui o `Ctrl+Alt+←` padrão, que volta ao painel anterior.
 Com um agente de código, basta pedir. No Claude Code, abra a pasta do projeto e digite:
 
 ```
-/novo-atalho Ctrl+J quebra a linha sem enviar
+/novo-atalho Ctrl+S guarda o rascunho do prompt
 ```
 
 Outros agentes encontram as mesmas instruções no [AGENTS.md](AGENTS.md). Elas ensinam a escolher a metáfora, usar as peças do palco e conferir o resultado.
@@ -75,12 +79,12 @@ Para fazer à mão, cada atalho é uma pasta em `animacoes/`. Copie uma existent
 
 ```json
 {
-  "ordem": 9,
+  "ordem": 13,
   "grupo": "claude",
-  "titulo": "Quebrar a linha",
-  "descricao": "Pula para a linha de baixo sem enviar.",
-  "busca": "nova linha enter",
-  "combos": [{ "teclas": ["Ctrl", "J"] }]
+  "titulo": "Guardar o rascunho",
+  "descricao": "Tira o texto do prompt e guarda para depois.",
+  "busca": "stash salvar texto",
+  "combos": [{ "teclas": ["Ctrl", "S"] }]
 }
 ```
 
