@@ -118,7 +118,10 @@ function letreiroPixel(texto, cor, tam = 2) {
   c.height = 5;
   const x = c.getContext("2d");
   x.fillStyle = cor;
-  [...texto].forEach((l, i) => LETRAS[l].forEach((bits, y) => {
+  [...texto].forEach((l, i) => {
+    if (l !== " " && !LETRAS[l]) throw Error(`falta a letra "${l}" em LETRAS (palco.js)`);
+  });
+  [...texto].forEach((l, i) => (LETRAS[l] ?? []).forEach((bits, y) => {
     for (let b = 0; b < 3; b++) if (bits & (4 >> b)) x.fillRect(i * 4 + b, y, 1, 1);
   }));
   const mapa = new THREE.CanvasTexture(c);
@@ -414,6 +417,7 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
   function pronto({ teclas, poster }) {
     window.__teclas = teclas;
     window.__poster = poster;
+    window.__duracao = duracao;
     window.addEventListener("hf-seek", (e) => desenhar(e.detail.time));
     desenhar(0);
     window.__timelines = window.__timelines || {};

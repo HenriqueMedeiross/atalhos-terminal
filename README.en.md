@@ -61,7 +61,15 @@ This replaces the default `Ctrl+Alt+←`, which returns to the previous pane.
 
 ## Add a shortcut
 
-Each shortcut is a folder in `animacoes/`. Copy an existing one and change three files:
+With a coding agent, just ask. In Claude Code, open the project folder and type:
+
+```
+/novo-atalho Ctrl+J adds a line break without sending
+```
+
+Other agents will find the same instructions in [AGENTS.md](AGENTS.md), in Portuguese. They cover choosing a metaphor, using the stage pieces and checking the result.
+
+To do it by hand, each shortcut is a folder in `animacoes/`. Copy an existing one and change three files:
 
 1. `ficha.json`: the texts and keys.
 
@@ -79,7 +87,7 @@ Each shortcut is a folder in `animacoes/`. Copy an existing one and change three
 2. `index.html`: the animation's `data-composition-id` and `data-duration`.
 3. `animacao.js`: the motion. Its `id` and `duracao` must match `index.html`.
 
-The shared stage (`animacoes/_comum/palco.js`) draws the same animation in all three styles. Restart the app to see the new card, and check it in each style. The full rules are in [docs/design.md](docs/design.md), in Portuguese.
+The shared stage (`animacoes/_comum/palco.js`) draws the same animation in all three styles. Run `npm run conferir -- folder-name` to get an image with frames in all three styles, in `.conferencia/`, then restart the app to see the new card. The full rules are in [docs/design.md](docs/design.md), in Portuguese.
 
 ## License
 

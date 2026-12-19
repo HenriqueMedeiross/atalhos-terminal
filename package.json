@@ -6,7 +6,8 @@
   "main": "app/main.js",
   "scripts": {
     "postinstall": "install-electron",
-    "start": "electron ."
+    "start": "electron .",
+    "conferir": "electron scripts/conferir.js"
   },
   "dependencies": {
     "@fontsource/vt323": "^5.3.1",

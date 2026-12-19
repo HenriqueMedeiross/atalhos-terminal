@@ -37,6 +37,7 @@ export function criarTeclado() {
 
   return {
     no,
+    nomes: new Set([...teclas.keys(), ...Object.keys(GRUPOS)]),
     // Marca as teclas da combinação e, durante um toque, as que estão apertadas.
     mostrar(nomes, cue) {
       const alvo = new Set(nomes.flatMap((n) => GRUPOS[n] ?? [n]));

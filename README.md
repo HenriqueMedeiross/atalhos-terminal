@@ -61,7 +61,15 @@ Isso substitui o `Ctrl+Alt+←` padrão, que volta ao painel anterior.
 
 ## Criar um atalho
 
-Cada atalho é uma pasta em `animacoes/`. Copie uma existente e mude três arquivos:
+Com um agente de código, basta pedir. No Claude Code, abra a pasta do projeto e digite:
+
+```
+/novo-atalho Ctrl+J quebra a linha sem enviar
+```
+
+Outros agentes encontram as mesmas instruções no [AGENTS.md](AGENTS.md). Elas ensinam a escolher a metáfora, usar as peças do palco e conferir o resultado.
+
+Para fazer à mão, cada atalho é uma pasta em `animacoes/`. Copie uma existente e mude três arquivos:
 
 1. `ficha.json`, com os textos e as teclas:
 
@@ -79,7 +87,7 @@ Cada atalho é uma pasta em `animacoes/`. Copie uma existente e mude três arqui
 2. `index.html`, com o `data-composition-id` e a `data-duration` da animação.
 3. `animacao.js`, com o movimento. O `id` e a `duracao` precisam ser iguais aos do `index.html`.
 
-O palco compartilhado (`animacoes/_comum/palco.js`) desenha a mesma animação nos três estilos. Reinicie o app para o cartão aparecer e confira os três. As regras completas estão em [docs/design.md](docs/design.md).
+O palco compartilhado (`animacoes/_comum/palco.js`) desenha a mesma animação nos três estilos. Rode `npm run conferir -- nome-da-pasta` para gerar uma imagem com os quadros nos três estilos, em `.conferencia/`, e reinicie o app para o cartão aparecer. As regras completas estão em [docs/design.md](docs/design.md).
 
 ## Licença
 

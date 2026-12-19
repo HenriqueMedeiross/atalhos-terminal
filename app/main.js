@@ -1,41 +1,15 @@
-// Processo principal: janela única, atalho global e um servidor local de arquivos (atalhos://).
-const { app, BrowserWindow, globalShortcut, ipcMain, protocol, screen, session, Tray, Menu, nativeImage } = require("electron");
-const fs = require("node:fs");
+// Processo principal: janela única, atalho global e ícone na bandeja.
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, Tray, Menu, nativeImage } = require("electron");
 const path = require("node:path");
+const { iniciarServidor } = require("./servidor");
 
-const RAIZ = path.join(__dirname, "..");
 const TECLA = "Control+Alt+K";
-const TAMANHOS = { palco: [1180, 760], miniatura: [940, 640], pixel: [780, 600] };
-const PUBLICO = ["app/menu", "animacoes", "node_modules/three/build", "node_modules/gsap", "node_modules/@fontsource/vt323/files", "node_modules/@hyperframes/player/dist"]
-  .map((p) => path.join(RAIZ, p) + path.sep);
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2" };
 
-protocol.registerSchemesAsPrivileged([
-  { scheme: "atalhos", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
-]);
+const TAMANHOS = { palco: [1180, 760], miniatura: [940, 640], pixel: [780, 600] };
 
 let janela;
 let bandeja;
 let saindo = false;
-
-// Cada pasta em animacoes/ com uma ficha.json vira um cartão.
-function fichas() {
-  const dir = path.join(RAIZ, "animacoes");
-  return fs.readdirSync(dir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && fs.existsSync(path.join(dir, d.name, "ficha.json")))
-    .map((d) => ({ id: d.name, ...JSON.parse(fs.readFileSync(path.join(dir, d.name, "ficha.json"), "utf8")) }))
-    .sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999));
-}
-
-function servir(req) {
-  const rota = decodeURIComponent(new URL(req.url).pathname);
-  if (rota === "/fichas.json") return Response.json(fichas());
-  const arquivo = path.normalize(path.join(RAIZ, rota));
-  if (!PUBLICO.some((p) => arquivo.startsWith(p)) || !fs.existsSync(arquivo)) return new Response("não encontrado", { status: 404 });
-  return new Response(fs.readFileSync(arquivo), {
-    headers: { "content-type": `${TIPOS[path.extname(arquivo)] ?? "application/octet-stream"}; charset=utf-8` },
-  });
-}
 
 function criarJanela() {
   janela = new BrowserWindow({
@@ -99,12 +73,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("window-all-closed", () => {});
   app.on("will-quit", () => globalShortcut.unregisterAll());
   app.whenReady().then(() => {
-    protocol.handle("atalhos", servir);
-    // Tudo é local: nenhuma biblioteca precisa sair para a internet.
-    session.defaultSession.webRequest.onBeforeRequest({ urls: ["http://*/*", "https://*/*"] }, (d, responder) => {
-      console.warn("bloqueado:", d.url);
-      responder({ cancel: true });
-    });
+    iniciarServidor();
     criarJanela();
     // A página avisa o estilo assim que abre; só então a janela aparece, já no tamanho certo.
     let primeira = true;
