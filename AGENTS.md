@@ -39,7 +39,8 @@ Leia uma animação pronta antes de escrever: `dividir` (painéis e direções),
 
 ```json
 {
-  "ordem": 13,
+  "ordem": 21,
+  "aba": "programar",
   "grupo": "claude",
   "titulo": "Guardar o rascunho",
   "descricao": "Tira o texto do prompt e guarda para depois.",
@@ -48,9 +49,10 @@ Leia uma animação pronta antes de escrever: `dividir` (painéis e direções),
 }
 ```
 
-- `grupo`: `terminal`, `linha` ou `claude`.
+- `aba`: `programar` (o padrão) ou `navegar`, para andar por texto, abas e janelas.
+- `grupo`: `terminal`, `linha`, `claude` ou `janelas`.
 - `titulo`: até 23 letras. `descricao`: uma ou duas frases curtas.
-- `teclas`: nomes de `app/menu/teclado.js`, como `Ctrl`, `Shift`, `Alt`, `Tab`, `Esc`, `Enter`, `Espaco`, `F1` e letras maiúsculas. `setas` são as quatro; `lados`, só esquerda e direita.
+- `teclas`: nomes de `app/menu/teclado.js`, como `Ctrl`, `Shift`, `Alt`, `Tab`, `Esc`, `Enter`, `Espaco`, `F1` e letras maiúsculas. `setas` são as quatro; `lados`, só esquerda e direita; `verticais`, só cima e baixo.
 - Com mais de uma combinação, dê `legenda` a cada uma. `"sequencia": true` é para teclas apertadas uma após a outra, como Esc Esc.
 
 `index.html`: copie o de `animacoes/dividir/` e troque o `<title>`, o `data-composition-id` (o nome da pasta) e a `data-duration`.
@@ -95,6 +97,7 @@ Corrija e repita até as três respostas serem boas. Um aviso de loop é sinal p
 - Duração entre 4 e 9 segundos. O último quadro precisa ser igual ao primeiro.
 - Espere perto de meio segundo antes do primeiro toque e deixe o resultado parado por cerca de um segundo.
 - O movimento começa entre 0,1 e 0,15 s depois de `de`, para a tecla parecer a causa.
+- O palco desenha as peças na ordem em que foram criadas. Se uma peça define a posição de outra, crie primeiro a que manda.
 - Amarelo (`COR.sol`) é só para foco, cursor e o que acabou de ser acionado.
 
 ## O palco
@@ -109,6 +112,8 @@ A área útil vai de `-W/2` a `W/2` na horizontal e de `-H/2` a `H/2` na vertica
 | `painel({ texto })` | um terminal. Campos: `x y w h z escala rx ry rz`, `foco` (cursor), `digita` (tamanho do texto digitado), `cheio` (0 a 1 do texto visível), `prompt` (0 ou 1). Textos: `codigo`, `testes`, `servidor`, `resposta`, `novo` (vazio) |
 | `moldura()` | o contorno amarelo de foco. Campos: `x y w h z brilho` |
 | `placa({ cor, w, h, raio, prof, pai })` | um bloco liso. Campos: `x y z w h escala rx ry rz`; a cor fica em `.mat.color`, e o grupo, em `.g` |
+| `janela({ tipo, w, h, pai })` | a janela de um programa, com título e linhas que acompanham o tamanho. Tipos: `terminal`, `navegador`, `editor`. Anima como a placa |
+| `tela({ w, h })` | o fundo de uma área de trabalho; apoie as janelas em `z: tela.prof` |
 | `risco({ cor, w, x, y, z, pai })` | uma barra que faz as vezes de texto sobre uma placa |
 | `letreiro(texto, { alt, cor, curto })` | texto real. `curto` é a versão em maiúsculas para o Pixel; se faltar uma letra em `LETRAS`, desenhe-a |
 | `livre({ ...estado, desenhar(t) {} })` | para geometria própria do three.js: guarde o estado, anime-o e aplique-o em `desenhar` |
@@ -117,7 +122,7 @@ A área útil vai de `-W/2` a `W/2` na horizontal e de `-H/2` a `H/2` na vertica
 
 O módulo também exporta `metade("left")`, `quarto("left", "up")` e `INTEIRO` (posições prontas de painel), `COR`, `THREE`, `ESPESSURA` (altura do topo do painel) e `MINI`, verdadeiro nos dois estilos pequenos, para engrossar o que ficaria fino demais.
 
-Cada item de `teclas` é `{ de, ate, combo }`, em que `combo` é a posição em `combos` na ficha. Com `setas` ou `lados`, inclua `seta`: `"up"`, `"right"`, `"down"` ou `"left"`. Em sequências, `indice` diz qual tecla desce.
+Cada item de `teclas` é `{ de, ate, combo }`, em que `combo` é a posição em `combos` na ficha. Com `setas`, `lados` ou `verticais`, inclua `seta`: `"up"`, `"right"`, `"down"` ou `"left"`. Em sequências, `indice` diz qual tecla desce.
 
 ## Antes de entregar
 

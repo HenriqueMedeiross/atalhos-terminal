@@ -9,7 +9,8 @@ const FILEIRAS = [
   [u("Ctrl", 1.25), u("Win", 1.25), u("Alt", 1.25), u("Espaco", 6.25), u("AltGr", 1.25), u("Fn", 1.25), u("Menu", 1.25), u("CtrlD", 1.25)],
 ];
 const SETAS = { up: [66, 18], left: [62, 22], down: [66, 22], right: [70, 22] };
-const GRUPOS = { setas: ["up", "left", "down", "right"], lados: ["left", "right"] };
+const BLOCO = { Ins: [63, 7], Home: [67, 7], PgUp: [71, 7], Del: [63, 11], End: [67, 11], PgDn: [71, 11] };
+const GRUPOS = { setas: ["up", "left", "down", "right"], lados: ["left", "right"], verticais: ["up", "down"] };
 
 export function criarTeclado() {
   const NS = "http://www.w3.org/2000/svg";
@@ -34,6 +35,7 @@ export function criarTeclado() {
     }
   });
   for (const [id, [x, y]] of Object.entries(SETAS)) teclas.set(id, ret("tecla", x + 1, y + 1, 3, 3));
+  for (const [id, [x, y]] of Object.entries(BLOCO)) teclas.set(id, ret("tecla", x, y, 3, 3));
 
   return {
     no,

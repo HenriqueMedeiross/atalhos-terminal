@@ -1,0 +1,16 @@
+{
+  "ordem": 18,
+  "aba": "navegar",
+  "grupo": "janelas",
+  "titulo": "Encaixar a janela",
+  "descricao": "Para os lados, ocupa metade da tela. Para cima, a tela toda. A seta contrária desfaz.",
+  "busca": "snap metade maximizar lado dividir tela",
+  "combos": [
+    {
+      "teclas": [
+        "Win",
+        "setas"
+      ]
+    }
+  ]
+}

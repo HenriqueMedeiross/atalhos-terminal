@@ -1,0 +1,17 @@
+{
+  "ordem": 15,
+  "aba": "navegar",
+  "grupo": "terminal",
+  "titulo": "Ir direto para uma aba",
+  "descricao": "O número é a posição da aba, e o 9 vai para a última. Use o Alt da esquerda.",
+  "busca": "aba tab numero pular posicao",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Alt",
+        "3"
+      ]
+    }
+  ]
+}

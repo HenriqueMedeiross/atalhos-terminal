@@ -3,17 +3,20 @@ const filtro = document.getElementById("filtro");
 const vazio = document.getElementById("vazio");
 const detalhe = document.getElementById("detalhe");
 const botoes = [...document.querySelectorAll("#estilos button")];
+const botoesAba = [...document.querySelectorAll("#abas button")];
 
 import { criarTeclado } from "./teclado.js";
 
 const ESTILOS = ["pixel", "miniatura", "palco"];
-const GRUPOS = { terminal: "Terminal", linha: "Linha de comando", claude: "Claude Code" };
+const ABAS = ["programar", "navegar"];
+const GRUPOS = { terminal: "Terminal", linha: "Linha de comando", claude: "Claude Code", janelas: "Janelas do Windows" };
 const GRAUS = { up: 0, right: 90, down: 180, left: 270 };
 const NOMES = { up: "seta para cima", right: "seta para a direita", down: "seta para baixo", left: "seta para a esquerda" };
-const CONJUNTOS = { setas: ["todas", ["up", "left", "down", "right"]], lados: ["lados", ["left", "right"]] };
+const CONJUNTOS = { setas: ["todas", ["up", "left", "down", "right"]], lados: ["lados", ["left", "right"]], verticais: ["verticais", ["up", "down"]] };
 const semAcento = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 let estilo = ESTILOS.includes(localStorage.estiloMenu) ? localStorage.estiloMenu : "pixel";
+let aba = ABAS.includes(localStorage.abaMenu) ? localStorage.abaMenu : "programar";
 
 function el(tag, props = {}, ...filhos) {
   const n = Object.assign(document.createElement(tag), props);
@@ -46,6 +49,7 @@ class Cartao {
     });
     this.palco = el("div", { className: "palco" });
     this.vistas = {};
+    this.aba = ABAS.includes(ficha.aba) ? ficha.aba : "programar";
     this.teclado = criarTeclado();
     // Espera o cartão parar de crescer antes de refazer a cena no novo tamanho.
     new ResizeObserver(() => {
@@ -59,7 +63,12 @@ class Cartao {
         el("div", { className: "texto" }, el("h3", { textContent: ficha.titulo }), el("p", { textContent: ficha.descricao })),
         this.teclado.no));
     this.no.setAttribute("role", "option");
+    this.no.hidden = this.aba !== aba;
     this.no.addEventListener("click", () => selecionar(this));
+  }
+
+  get vista() {
+    return this.vistas[estilo];
   }
 
   // Cada estilo é a mesma animação com outro desenho. Uma vez montado, o player fica vivo e
@@ -74,11 +83,10 @@ class Cartao {
     player.setAttribute("height", "720");
     player.dataset.vista = nome;
     vista.carga = new Promise((fim) => {
-      vista.fim = fim;
       player.addEventListener("ready", () => { this.ligar(vista); fim(); }, { once: true });
       player.addEventListener("error", (e) => { console.error(`animação ${this.ficha.id}:`, e.detail?.message); fim(); });
     });
-    player.setAttribute("src", `/animacoes/${this.ficha.id}/index.html?estilo=${nome}&grupo=${this.ficha.grupo}`);
+    player.setAttribute("src", `/animacoes/${this.ficha.id}/index.html?estilo=${nome}&grupo=${this.ficha.grupo}&largura=400`);
     this.palco.append(player);
     return vista.carga;
   }
@@ -94,25 +102,12 @@ class Cartao {
       this.nitidez();
       this.atualizar();
     } else {
-      quadro.__ajustar?.(400); // fora da vista, uma tela pequena poupa memória
       vista.player.seek(vista.poster);
     }
   }
 
-  // Solta os estilos que não estão à vista, para o app escondido não segurar memória.
-  soltar() {
-    for (const vista of Object.values(this.vistas)) {
-      if (vista === this.vista) continue;
-      vista.player.remove();
-      vista.fim();
-      delete this.vistas[vista.nome];
-    }
-  }
-
-  mostrar(nome) {
-    if (this.vista?.pronto && this.vista.nome !== nome) this.vista.player.pause();
-    this.montar(nome);
-    this.vista = this.vistas[nome];
+  mostrar() {
+    if (!this.no.hidden) this.montar(estilo);
     this.cueAtual = this.vez = undefined;
     this.acender(-1);
     this.nitidez();
@@ -167,41 +162,59 @@ class Cartao {
 
 const fichas = await (await fetch("/fichas.json")).json();
 // Os cartões nunca saem do lugar na página: mover um iframe o faria recarregar.
-const grupos = [...new Set(fichas.map((f) => f.grupo))].map((id) => {
-  const dele = fichas.filter((f) => f.grupo === id).map((f) => new Cartao(f));
+const cartoes = fichas.map((f) => new Cartao(f));
+const grupos = ABAS.flatMap((nome) => [...new Set(cartoes.filter((c) => c.aba === nome).map((c) => c.ficha.grupo))].map((id) => {
+  const dele = cartoes.filter((c) => c.aba === nome && c.ficha.grupo === id);
   const no = el("div", { className: "grupo" }, el("h2", { textContent: GRUPOS[id] ?? id }), el("div", {}, ...dele.map((c) => c.no)));
   no.dataset.grupo = id;
   no.setAttribute("role", "group");
   no.setAttribute("aria-label", GRUPOS[id] ?? id);
   return { no, cartoes: dele };
-});
+}));
+cartoes.splice(0, cartoes.length, ...grupos.flatMap((g) => g.cartoes)); // a mesma ordem da tela
 grade.replaceChildren(...grupos.map((g) => g.no));
-const cartoes = grupos.flatMap((g) => g.cartoes);
-let atual = cartoes[0];
 const visiveis = () => cartoes.filter((c) => !c.no.hidden);
+const ultimo = {}; // o último cartão escolhido em cada aba
+let atual = visiveis()[0];
+
+let corte;
+// Trocar de estilo ou de aba é um corte seco; as transições são só para andar entre os cartões.
+function cortar() {
+  document.body.classList.add("trocando");
+  clearTimeout(corte);
+  corte = setTimeout(() => document.body.classList.remove("trocando"), 200);
+}
 
 function aplicarEstilo(nome) {
+  cortar();
+  for (const c of cartoes) if (c.vista?.pronto) c.vista.player.pause();
   estilo = localStorage.estiloMenu = nome;
   document.body.dataset.estilo = nome;
   for (const b of botoes) b.setAttribute("aria-checked", String(b.dataset.estilo === nome));
   grade.removeAttribute("style");
   arrumar();
-  for (const c of cartoes) c.mostrar(nome);
+  for (const c of cartoes) c.mostrar();
   window.janela?.estilo(nome);
 }
 
-// Com o estilo atual na tela, monta os outros um cartão por vez, sem travar o que já se move.
-let adiantando = false;
-async function adiantar() {
-  if (adiantando) return;
-  adiantando = true;
-  await Promise.all(cartoes.map((c) => c.vista.carga));
-  for (const nome of ESTILOS) for (const c of cartoes) if (!document.hidden) await c.montar(nome);
-  adiantando = false;
+function aplicarAba(nome) {
+  cortar();
+  aba = localStorage.abaMenu = nome;
+  marcarAba();
+  filtro.value = "";
+  filtrar();
 }
 
-const DESCANSO = 60_000;
-let descanso;
+function marcarAba() {
+  for (const b of botoesAba) b.setAttribute("aria-selected", String(b.dataset.aba === aba));
+}
+
+// Com a tela atual pronta, monta o resto um cartão por vez, sem travar o que já se move:
+// primeiro a outra aba neste estilo, depois os outros estilos.
+async function adiantar() {
+  await Promise.all(cartoes.map((c) => c.vista?.carga));
+  for (const nome of [estilo, ...ESTILOS]) for (const c of cartoes) await c.montar(nome);
+}
 
 // No palco, a faixa do cartão escolhido fica maior e as outras encolhem, mas continuam à vista.
 function arrumar() {
@@ -226,24 +239,32 @@ function selecionar(c) {
   if (antes !== c) antes?.atualizar();
   c?.atualizar();
   if (c) {
+    if (c.aba === aba) ultimo[aba] = c;
     filtro.setAttribute("aria-activedescendant", c.no.id);
     if (estilo !== "palco") c.no.scrollIntoView({ block: "nearest" });
   }
   arrumar();
 }
 
-filtro.addEventListener("input", () => {
+// Sem texto, mostra a aba; com texto, procura nas duas.
+function filtrar() {
   const partes = semAcento(filtro.value).split(/\s+/).filter(Boolean);
   for (const c of cartoes) {
-    const esconde = !partes.every((p) => c.alvo.includes(p));
+    const esconde = partes.length ? !partes.every((p) => c.alvo.includes(p)) : c.aba !== aba;
     if (esconde === c.no.hidden) continue;
     c.no.hidden = esconde;
-    if (!c.ativo) c.atualizar();
+    c.mostrar();
   }
+  // O filtro pode ter levado a escolha para a outra aba; sem ele, vale o último cartão desta.
+  const preferido = partes.length || atual.aba === aba ? atual : ultimo[aba];
   const v = visiveis();
-  if (v.length && !v.includes(atual)) selecionar(v[0]);
+  if (!v.length) arrumar();
+  else if (!v.includes(preferido)) selecionar(v[0]);
+  else if (preferido !== atual) selecionar(preferido);
   else arrumar();
-});
+  for (const c of v) c.nitidez(); // só agora os cartões que voltaram têm tamanho
+}
+filtro.addEventListener("input", () => filtrar());
 
 // Vai para o cartão mais próximo naquela direção, seja qual for o arranjo na tela.
 function vizinho(dx, dy) {
@@ -267,6 +288,11 @@ function vizinho(dx, dy) {
 }
 
 window.addEventListener("keydown", (e) => {
+  if (e.key === "Tab" && e.ctrlKey) {
+    e.preventDefault();
+    aplicarAba(ABAS[(ABAS.indexOf(aba) + 1) % ABAS.length]);
+    return;
+  }
   if (e.ctrlKey || e.altKey) return;
   if (e.key === "Tab") {
     e.preventDefault();
@@ -282,15 +308,13 @@ window.addEventListener("keydown", (e) => {
 
 for (const b of botoes) b.addEventListener("click", () => { if (b.dataset.estilo !== estilo) aplicarEstilo(b.dataset.estilo); });
 
+for (const b of botoesAba) b.addEventListener("click", () => { if (b.dataset.aba !== aba || filtro.value) aplicarAba(b.dataset.aba); });
+
 // Sem isto, um clique fora do campo tiraria o teclado do filtro.
 window.addEventListener("mousedown", (e) => { if (e.target !== filtro) e.preventDefault(); });
 
 document.addEventListener("visibilitychange", () => {
-  clearTimeout(descanso);
-  if (document.hidden) {
-    descanso = setTimeout(() => cartoes.forEach((c) => c.soltar()), DESCANSO);
-  } else {
-    adiantar();
+  if (!document.hidden) {
     filtro.value = "";
     filtro.dispatchEvent(new Event("input"));
     filtro.focus();
@@ -299,6 +323,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 atual.ativo = true;
+marcarAba();
 aplicarEstilo(estilo);
 selecionar(atual);
 adiantar();

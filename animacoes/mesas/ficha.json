@@ -1,0 +1,17 @@
+{
+  "ordem": 19,
+  "aba": "navegar",
+  "grupo": "janelas",
+  "titulo": "Trocar de desktop",
+  "descricao": "Passa para a área de trabalho ao lado, com as janelas que estão nela. Win+Tab cria outras.",
+  "busca": "area de trabalho virtual desktop mesa",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Win",
+        "lados"
+      ]
+    }
+  ]
+}

@@ -41,7 +41,19 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #filtro::placeholder { color: #9cc3bd; }
 #filtro:focus-visible { box-shadow: 0 0 0 2px #2d6f78; }
 
-#estilos { -webkit-app-region: no-drag; display: flex; padding: 3px; border-radius: 8px; background: var(--mesa-funda); }
+#abas { -webkit-app-region: no-drag; display: flex; gap: 22px; }
+#abas button {
+  padding: 6px 0 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #a9cdc6;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+#abas button[aria-selected="true"] { border-color: var(--osso); color: var(--osso); }
+#estilos { margin-left: auto; -webkit-app-region: no-drag; display: flex; padding: 3px; border-radius: 8px; background: var(--mesa-funda); }
 #estilos button {
   padding: 7px 14px;
   border: 0;
@@ -135,6 +147,7 @@ kbd.desce {
 .setas kbd { min-width: calc(var(--u) * 1.15); height: calc(var(--u) * 0.98); padding: 0; --fundo: calc(var(--u) * 0.18); }
 .setas.todas { grid-template: "x up y" "left down right"; }
 .setas.lados { grid-template: "left right"; }
+.setas.verticais { grid-template: "up down"; }
 .setas svg { width: calc(var(--u) * 0.5); height: calc(var(--u) * 0.5); fill: currentColor; }
 
 #vazio { grid-row: 2; margin: 28px; font-size: 18px; }
@@ -167,6 +180,7 @@ kbd.desce {
 .grupo[data-grupo="terminal"] { --base: #8fcabf; }
 .grupo[data-grupo="linha"] { --base: #e3d9c3; }
 .grupo[data-grupo="claude"] { --base: #f0a793; }
+.grupo[data-grupo="janelas"] { --base: #c3b3ee; }
 :is([data-estilo="miniatura"], [data-estilo="pixel"]) .cartao {
   --u: 12.5px;
   width: 204px;
@@ -185,6 +199,7 @@ kbd.desce {
 
 footer { grid-row: 4; display: flex; gap: 28px; padding: 10px 28px 16px; font-size: 14px; color: #a9cdc6; }
 
+.trocando :is(#grade, .cartao, .texto p, kbd) { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #grade, .cartao, .texto p, kbd { transition: none; } }
 
 .teclado { display: none; }
@@ -199,6 +214,8 @@ footer { grid-row: 4; display: flex; gap: 28px; padding: 10px 28px 16px; font-si
   font-variant-ligatures: none;
 }
 [data-estilo="pixel"] :is(#filtro, #estilos, #estilos button, .cartao) { border-radius: 0; }
+[data-estilo="pixel"] #abas button { color: #b7aed6; font-size: 20px; font-weight: 400; }
+[data-estilo="pixel"] #abas button[aria-selected="true"] { color: var(--osso); }
 [data-estilo="pixel"] #filtro { width: 320px; }
 [data-estilo="pixel"] #filtro::placeholder { color: #b7aed6; }
 [data-estilo="pixel"] #filtro:focus-visible { box-shadow: 0 0 0 2px #5a4a8a; }

@@ -3,7 +3,7 @@
 // O mesmo movimento sai em três estilos, escolhidos na URL:
 //   ?estilo=palco       cena grande, em perspectiva, sobre a mesa
 //   ?estilo=pixel       pixel art de 160x90, paleta fixa, 20 quadros por segundo
-//   ?estilo=miniatura   brinquedo isométrico sobre uma base na cor do grupo (&grupo=terminal|linha|claude)
+//   ?estilo=miniatura   brinquedo isométrico sobre uma base na cor do grupo (&grupo=terminal|linha|claude|janelas)
 import * as THREE from "three";
 import gsap from "gsap";
 
@@ -19,7 +19,7 @@ export const COR = {
   tinta: "#12363c",
   lilas: "#b79be0",
 };
-const BASES = { terminal: "#7fb8ad", linha: "#e3d9c3", claude: "#dc8f78" };
+const BASES = { terminal: "#7fb8ad", linha: "#e3d9c3", claude: "#dc8f78", janelas: "#a99bd6" };
 
 const params = new URLSearchParams(location.search);
 export const PIXEL = params.get("estilo") === "pixel";
@@ -28,7 +28,7 @@ export const MINI = PIXEL || params.get("estilo") === "miniatura";
 document.documentElement.classList.toggle("mini", MINI);
 document.documentElement.classList.toggle("pixel", PIXEL);
 if (PIXEL) {
-  const lado = { terminal: "#3f9d94", linha: "#b39a72", claude: "#c9605f" }[params.get("grupo")] ?? "#3f9d94";
+  const lado = { terminal: "#3f9d94", linha: "#b39a72", claude: "#c9605f", janelas: "#b48cf2" }[params.get("grupo")] ?? "#3f9d94";
   Object.assign(COR, { painel: "#191230", lateral: lado, osso: "#f6eeda", agua: "#5fd3c4", tinta: "#191230", lilas: "#b48cf2" });
 }
 const PALETA = ["#191230", "#33285a", "#5a4a8a", "#8f86a8", "#f6eeda", "#5fd3c4", "#3f9d94", "#235b66", "#ffc53d", "#c9822b", "#b48cf2", "#c9605f", "#7c3550", "#b39a72"];
@@ -110,6 +110,7 @@ export const TEXTOS = {
 // Letras de 3x5; cada linha é um número de 3 bits.
 const LETRAS = {
   A: [2, 5, 7, 5, 5], C: [3, 4, 4, 4, 3], E: [7, 4, 6, 4, 7], I: [7, 2, 2, 2, 7], L: [4, 4, 4, 4, 7], M: [5, 7, 7, 5, 5],
+  1: [2, 6, 2, 2, 7], 2: [6, 1, 2, 4, 7], 3: [6, 1, 2, 1, 6], 4: [5, 5, 7, 1, 1],
   N: [6, 5, 5, 5, 5], ">": [4, 2, 1, 2, 4], O: [7, 5, 5, 5, 7], P: [7, 5, 7, 4, 4], R: [6, 5, 6, 5, 5], T: [7, 2, 2, 2, 2], U: [5, 5, 5, 5, 7],
 };
 function letreiroPixel(texto, cor, tam = 4) {
@@ -165,7 +166,10 @@ function criarPixelador(renderer, cena, camera, w, h) {
 }
 
 export function criarPalco({ id, duracao, camera: cam = {} }) {
-  const [largura, altura, densidade] = M.tela;
+  // O menu pede uma tela pequena já na criação (&largura=) e chama __ajustar quando precisa de mais.
+  const pedida = PIXEL ? 0 : Number(params.get("largura"));
+  const [largura, altura, densidade] = pedida ? [pedida, Math.round((pedida * 9) / 16), 1] : M.tela;
+  const ladoSombra = (px) => (px > 900 ? M.sombra : Math.min(M.sombra, 1024));
   const renderer = new THREE.WebGLRenderer({ antialias: !PIXEL, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(densidade);
   renderer.setSize(largura, altura, false);
@@ -196,7 +200,7 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
   const sol = new THREE.DirectionalLight("#fff1d6", 2.6);
   sol.position.set(-5, 8, 9);
   sol.castShadow = !PIXEL; // na paleta curta, sombra e painel virariam a mesma mancha
-  sol.shadow.mapSize.set(M.sombra, M.sombra);
+  sol.shadow.mapSize.setScalar(ladoSombra(largura * densidade));
   sol.shadow.radius = 5;
   sol.shadow.bias = -0.0006;
   sol.shadow.normalBias = 0.02;
@@ -370,6 +374,39 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
     return m;
   }
 
+  // Janela de um programa qualquer: faixa de título e linhas que acompanham o tamanho dela.
+  function janela({ tipo = "navegador", pai = mundo, w = 4, h = 3 } = {}) {
+    const [cor, faixa, letra] = {
+      terminal: [COR.painel, COR.lateral, COR.osso],
+      navegador: [COR.osso, COR.agua, COR.tinta],
+      editor: [PIXEL ? "#5a4a8a" : "#4a5f94", COR.lilas, COR.osso],
+    }[tipo];
+    const j = placa({ cor, w, h, raio: 0.2, prof: MINI ? 0.4 : 0.22, pai });
+    const z = j.prof + 0.012;
+    const titulo = risco({ cor: faixa, pai: j.g, z });
+    const linhas = [0.55, 0.85, 0.4, 0.7, 0.6, 0.8, 0.45].map((comp) => ({ comp, m: risco({ cor: letra, pai: j.g, z }) }));
+    const base = j.desenhar;
+    j.desenhar = (t) => {
+      base(t);
+      const alt = MINI ? 0.4 : 0.3;
+      const util = Math.max(j.w - 0.7, 0.01);
+      titulo.scale.set(Math.max(j.w - 0.36, 0.01), alt, 1);
+      titulo.position.y = j.h / 2 - 0.18 - alt / 2;
+      linhas.forEach(({ m, comp }, i) => {
+        const y = j.h / 2 - alt - 0.62 - i * LINHA;
+        m.visible = y > -j.h / 2 + 0.25;
+        m.scale.x = util * comp;
+        m.position.set((-util * (1 - comp)) / 2, y, z);
+      });
+    };
+    return j;
+  }
+
+  // Fundo de uma área de trabalho, onde as janelas se apoiam.
+  function tela({ w = W, h = H, pai = mundo } = {}) {
+    return placa({ cor: PIXEL ? "#33285a" : "#1d5a62", w, h, raio: 0.25, prof: 0.18, pai });
+  }
+
   // Palavra de verdade, para quando a forma sozinha não basta.
   function letreiro(texto, { alt = 0.6, cor = COR.tinta, curto = texto } = {}) {
     if (PIXEL) return letreiroPixel(curto, cor);
@@ -419,10 +456,22 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
     if (PIXEL) return;
     renderer.setPixelRatio(1);
     renderer.setSize(largura, Math.round((largura * 9) / 16), false);
+    if (sol.shadow.mapSize.x !== ladoSombra(largura)) {
+      sol.shadow.mapSize.setScalar(ladoSombra(largura));
+      sol.shadow.map?.dispose();
+      sol.shadow.map = null;
+    }
     const t = Math.max(ultimo, 0);
     ultimo = -1;
     desenhar(t);
   }
+
+  // Se a placa de vídeo reiniciar, uma cena parada precisa ser redesenhada.
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    const t = Math.max(ultimo, 0);
+    ultimo = -1;
+    desenhar(t);
+  });
 
   // Chamado depois que a animação montou a timeline.
   function pronto({ teclas, poster }) {
@@ -436,7 +485,7 @@ export function criarPalco({ id, duracao, camera: cam = {} }) {
     window.__timelines[id] = gsap.timeline({ paused: true }).to({}, { duration: duracao }, 0);
   }
 
-  return { mundo, painel, moldura, placa, risco, letreiro, livre, tl, pronto };
+  return { mundo, painel, moldura, placa, janela, tela, risco, letreiro, livre, tl, pronto };
 }
 
 // Retângulo (x, y, w, h) de uma metade ou quarto da área do terminal.

@@ -1,0 +1,20 @@
+{
+  "ordem": 16,
+  "aba": "navegar",
+  "grupo": "linha",
+  "titulo": "Ir às pontas da linha",
+  "descricao": "Leva o cursor ao começo ou ao fim da linha. No Claude Code, use Ctrl+A e Ctrl+E.",
+  "busca": "home end inicio comeco fim cursor",
+  "combos": [
+    {
+      "teclas": [
+        "Home"
+      ]
+    },
+    {
+      "teclas": [
+        "End"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "ordem": 17,
+  "aba": "navegar",
+  "grupo": "janelas",
+  "titulo": "Trocar de janela",
+  "descricao": "Segure Alt e toque Tab até chegar na janela. Um toque rápido volta para a anterior.",
+  "busca": "alt tab programa aplicativo alternar",
+  "combos": [
+    {
+      "teclas": [
+        "Alt",
+        "Tab"
+      ]
+    }
+  ]
+}

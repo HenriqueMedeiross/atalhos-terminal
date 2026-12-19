@@ -51,10 +51,16 @@
 - Novos: `quebrar` (Ctrl+J), `editor` (Ctrl+G), `fundo` (Ctrl+B) e `transcricao` (Ctrl+O).
 - Pixel e Miniatura têm seis colunas: Terminal e Linha de comando na primeira fileira, Claude Code na segunda. Acima disso, a grade rola conforme a seleção.
 
+## Abas
+
+- **Programar** tem os 12 primeiros atalhos; **Navegar**, 8 para andar por texto, abas, janelas e áreas de trabalho. O campo `aba` da ficha decide.
+- `Ctrl+Tab` troca de aba, como no terminal. Cada aba lembra o cartão escolhido, e o filtro procura nas duas.
+
 ## Troca de estilo sem espera
 
-- Os três estilos de cada cartão ficam montados; só o que está à vista se move. O estilo atual carrega primeiro e os outros vêm em seguida, um cartão por vez.
-- Com a janela escondida há um minuto, só o último estilo usado fica na memória. Ao reabrir, os outros são montados de novo.
+- Os três estilos de cada cartão ficam montados; só o que está à vista se move. O estilo atual carrega primeiro e os outros vêm em seguida, um cartão por vez, começando pela outra aba.
+- Eles continuam montados com a janela escondida. Custa de 1,5 a 1,9 GB de memória, em troca de nunca esperar.
+- A troca é um corte seco: as transições dos cartões só valem para andar com as setas.
 - Os cartões nunca mudam de lugar na página: mover um iframe o recarrega. O Palco desfaz os grupos só por CSS.
 - Pixel desenha em 160x90. Miniatura e Palco desenham no dobro do tamanho em que aparecem, para as linhas finas saírem limpas.
 

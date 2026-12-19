@@ -1,0 +1,17 @@
+{
+  "ordem": 14,
+  "aba": "navegar",
+  "grupo": "terminal",
+  "titulo": "Buscar no terminal",
+  "descricao": "Procura uma palavra em tudo o que já passou pela tela.",
+  "busca": "find procurar achar texto localizar",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Shift",
+        "F"
+      ]
+    }
+  ]
+}

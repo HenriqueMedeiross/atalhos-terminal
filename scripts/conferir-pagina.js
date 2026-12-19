@@ -40,7 +40,8 @@ function pontos(origem) {
 
 function conferirFicha(ficha, teclas, poster, dur, erros, avisos) {
   for (const campo of ["ordem", "grupo", "titulo", "descricao", "combos"]) if (!ficha[campo]) erros.push(`ficha.json sem "${campo}"`);
-  if (!["terminal", "linha", "claude"].includes(ficha.grupo)) avisos.push(`grupo "${ficha.grupo}" é novo: falta cor em palco.js e menu.css e nome em menu.js`);
+  if (!["terminal", "linha", "claude", "janelas"].includes(ficha.grupo)) avisos.push(`grupo "${ficha.grupo}" é novo: falta cor em palco.js e menu.css e nome em menu.js`);
+  if (![undefined, "programar", "navegar"].includes(ficha.aba)) erros.push(`aba "${ficha.aba}" não existe; use "programar" ou "navegar"`);
   if (ficha.titulo?.length > 23) avisos.push(`título com ${ficha.titulo.length} letras; acima de 23 não cabe no estilo Pixel`);
   const existem = criarTeclado().nomes;
   for (const n of (ficha.combos ?? []).flatMap((c) => c.teclas)) {
@@ -52,7 +53,7 @@ function conferirFicha(ficha, teclas, poster, dur, erros, avisos) {
     const combo = ficha.combos?.[c.combo];
     if (!combo) { erros.push(`toque em ${c.de}s usa combo ${c.combo}, que não existe na ficha`); continue; }
     if (!(c.de >= 0 && c.ate > c.de && c.ate <= dur)) erros.push(`toque de ${c.de}s a ${c.ate}s não cabe em ${dur}s`);
-    if (combo.teclas.some((t) => t === "setas" || t === "lados") && !c.seta) erros.push(`toque em ${c.de}s precisa dizer qual "seta" (up, right, down, left)`);
+    if (combo.teclas.some((t) => ["setas", "lados", "verticais"].includes(t)) && !c.seta) erros.push(`toque em ${c.de}s precisa dizer qual "seta" (up, right, down, left)`);
   }
   (ficha.combos ?? []).forEach((_, i) => { if (!teclas.some((c) => c.combo === i)) erros.push(`a combinação ${i} da ficha nunca é apertada na animação`); });
 }

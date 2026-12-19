@@ -9,6 +9,10 @@
   </head>
   <body>
     <header>
+      <div id="abas" role="tablist" aria-label="Assunto">
+        <button type="button" role="tab" data-aba="programar" aria-controls="grade" tabindex="-1">Programar</button>
+        <button type="button" role="tab" data-aba="navegar" aria-controls="grade" tabindex="-1">Navegar</button>
+      </div>
       <input id="filtro" type="text" placeholder="Digite para filtrar os atalhos" aria-label="Filtrar atalhos"
         role="combobox" aria-expanded="true" aria-controls="grade" autocomplete="off" spellcheck="false" autofocus />
       <div id="estilos" role="radiogroup" aria-label="Estilo do menu">
@@ -22,6 +26,7 @@
     <p id="detalhe" aria-live="polite"></p>
     <footer>
       <span>As setas escolhem o atalho</span>
+      <span>Ctrl+Tab troca a aba</span>
       <span>Tab troca o estilo</span>
       <span>Esc fecha</span>
       <span>Ctrl+Alt+K abre e fecha</span>

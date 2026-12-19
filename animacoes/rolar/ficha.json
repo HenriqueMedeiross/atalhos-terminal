@@ -1,0 +1,17 @@
+{
+  "ordem": 13,
+  "aba": "navegar",
+  "grupo": "terminal",
+  "titulo": "Rolar o terminal",
+  "descricao": "Sobe e desce pela saída, uma linha por toque. Com PgUp e PgDn, anda uma página.",
+  "busca": "scroll pagina subir descer saida topo fim",
+  "combos": [
+    {
+      "teclas": [
+        "Ctrl",
+        "Shift",
+        "verticais"
+      ]
+    }
+  ]
+}

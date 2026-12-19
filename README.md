@@ -2,13 +2,13 @@
 
 [English](README.en.md)
 
-Um menu de atalhos do Windows Terminal e do Claude Code em que cada atalho é uma pequena animação 3D. Aperte `Ctrl+Alt+K` em qualquer lugar, bata o olho e volte a programar sem tirar a mão do teclado.
+Um menu de atalhos do Windows Terminal, do Claude Code e do Windows em que cada atalho é uma pequena animação 3D. Aperte `Ctrl+Alt+K` em qualquer lugar, bata o olho e volte a programar sem tirar a mão do teclado.
 
 ![Menu no estilo Pixel](docs/pixel.gif)
 
 ## Três estilos
 
-`Tab` alterna entre eles, e o app lembra a sua escolha.
+`Tab` alterna entre eles e `Ctrl+Tab` troca de aba. O app lembra as suas escolhas, e o filtro procura nas duas abas.
 
 | Miniatura | Palco |
 |---|---|
@@ -27,6 +27,8 @@ Depois de instalar, `abrir.cmd` também abre o app, sem prender um terminal. Par
 
 ## Atalhos incluídos
 
+### Aba Programar
+
 | Atalho | O que faz |
 |---|---|
 | `Ctrl+Alt+setas` | Divide o painel para o lado da seta (precisa da configuração abaixo) |
@@ -41,6 +43,19 @@ Depois de instalar, `abrir.cmd` também abre o app, sem prender um terminal. Par
 | `Ctrl+G` | Abre o texto no seu editor |
 | `Ctrl+B` | Manda a tarefa para segundo plano |
 | `Ctrl+O` | Mostra a transcrição detalhada |
+
+### Aba Navegar
+
+| Atalho | O que faz |
+|---|---|
+| `Ctrl+Shift+↑/↓` | Rola o terminal uma linha; com `PgUp` e `PgDn`, uma página |
+| `Ctrl+Shift+F` | Busca no texto do terminal |
+| `Ctrl+Alt+1` a `8` | Vai direto para a aba daquele número; `9` vai para a última. Use o `Alt` da esquerda: o `AltGr` digita ¹²³ |
+| `Home`, `End` | Leva o cursor ao começo ou ao fim da linha; no Claude Code, use `Ctrl+A` e `Ctrl+E` |
+| `Alt+Tab` | Troca de janela |
+| `Win+setas` | Encaixa a janela na metade, na tela toda, ou desfaz |
+| `Ctrl+Win+←/→` | Passa para a área de trabalho ao lado |
+| `Win+1` a `9` | Abre o programa daquela posição na barra de tarefas |
 
 ### Ativar o Ctrl+Alt+setas
 
@@ -79,7 +94,8 @@ Para fazer à mão, cada atalho é uma pasta em `animacoes/`. Copie uma existent
 
 ```json
 {
-  "ordem": 13,
+  "ordem": 21,
+  "aba": "programar",
   "grupo": "claude",
   "titulo": "Guardar o rascunho",
   "descricao": "Tira o texto do prompt e guarda para depois.",

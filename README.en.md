@@ -8,7 +8,7 @@ A shortcut menu for Windows Terminal and Claude Code where every shortcut is a s
 
 ## Three styles
 
-`Tab` switches between them, and the app remembers your choice.
+`Tab` switches between them and `Ctrl+Tab` switches tabs. The app remembers your choices, and the filter searches both tabs.
 
 | Miniatura (miniature) | Palco (stage) |
 |---|---|
@@ -27,6 +27,8 @@ Once installed, `abrir.cmd` also opens the app without tying up a terminal. To q
 
 ## Included shortcuts
 
+### Programar tab (coding)
+
 | Shortcut | What it does |
 |---|---|
 | `Ctrl+Alt+arrows` | Splits the pane toward the arrow (needs the setup below) |
@@ -41,6 +43,19 @@ Once installed, `abrir.cmd` also opens the app without tying up a terminal. To q
 | `Ctrl+G` | Opens the text in your editor |
 | `Ctrl+B` | Sends the task to the background |
 | `Ctrl+O` | Shows the detailed transcript |
+
+### Navegar tab (navigation)
+
+| Shortcut | What it does |
+|---|---|
+| `Ctrl+Shift+↑/↓` | Scrolls the terminal one line; with `PgUp` and `PgDn`, one page |
+| `Ctrl+Shift+F` | Searches the terminal text |
+| `Ctrl+Alt+1` to `8` | Goes straight to the tab with that number; `9` goes to the last one. Use the left `Alt`, not `AltGr` |
+| `Home`, `End` | Moves the cursor to the start or end of the line; in Claude Code, use `Ctrl+A` and `Ctrl+E` |
+| `Alt+Tab` | Switches windows |
+| `Win+arrows` | Snaps the window to half the screen, maximizes it, or undoes it |
+| `Ctrl+Win+←/→` | Moves to the next virtual desktop |
+| `Win+1` to `9` | Opens the app at that position on the taskbar |
 
 ### Enable Ctrl+Alt+arrows
 
@@ -79,7 +94,8 @@ To do it by hand, each shortcut is a folder in `animacoes/`. Copy an existing on
 
 ```json
 {
-  "ordem": 13,
+  "ordem": 21,
+  "aba": "programar",
   "grupo": "claude",
   "titulo": "Guardar o rascunho",
   "descricao": "Tira o texto do prompt e guarda para depois.",

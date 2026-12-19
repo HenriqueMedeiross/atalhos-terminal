@@ -1,0 +1,16 @@
+{
+  "ordem": 20,
+  "aba": "navegar",
+  "grupo": "janelas",
+  "titulo": "Abrir pela barra",
+  "descricao": "O número é a posição do programa na barra de tarefas. Apertar de novo minimiza.",
+  "busca": "barra de tarefas fixado programa numero abrir",
+  "combos": [
+    {
+      "teclas": [
+        "Win",
+        "2"
+      ]
+    }
+  ]
+}
